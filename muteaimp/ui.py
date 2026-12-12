@@ -645,6 +645,18 @@ class TrayFlyout(QWidget):
         else:
             self.show_near_tray(tray_icon)
 
+    def preload_window(self):
+        """Preload the popup window to speed up loading upon the first click"""
+
+        self.ensurePolished()
+
+        layout = self.layout()
+        if layout is not None:
+            layout.activate()
+
+        self.winId()
+        self.hide()
+
 
 class SettingsDialog(QDialog):
     def __init__(self, controller):
@@ -1218,6 +1230,7 @@ class ApplicationController:
 
         self.flyout = TrayFlyout(self)
         self.flyout.setStyleSheet(THEME)
+        self.flyout.preload_window()
 
         self.monitor_thread = threading.Thread(
             target=monitor_thread_main,

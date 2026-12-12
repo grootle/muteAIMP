@@ -32,7 +32,7 @@ def attach_console():
             raise ctypes.WinError(ctypes.get_last_error())
 
     # GUI scripts normally have no standard streams
-    sys.stdout = open(
+    sys.stdout = open(  # noqa: SIM115
         'CONOUT$',
         'w',
         encoding='utf-8',
@@ -40,7 +40,7 @@ def attach_console():
         buffering=1
     )
 
-    sys.stderr = open(
+    sys.stderr = open(  # noqa: SIM115
         'CONOUT$',
         'w',
         encoding='utf-8',

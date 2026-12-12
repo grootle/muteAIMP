@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import asyncio
 import math
 from collections.abc import Iterable
@@ -75,7 +77,7 @@ def enumerate_sources(settings: Settings):
     """Return (triggering_sources, any_external_trigger)"""
     try:
         sessions = AudioUtilities.GetAllSessions()
-    except Exception:
+    except Exception:  # noqa: BLE001
         return [], False
 
     sources = set()
@@ -106,7 +108,7 @@ def enumerate_sources(settings: Settings):
                 continue
 
             sources.add(name)
-        except Exception:
+        except Exception:  # noqa: BLE001, S112
             # The process/session may disappear while being inspected
             continue
 
@@ -125,13 +127,13 @@ def get_aimp_snapshot(client):
     volume = None
     try:
         volume = int(client.get_volume())
-    except Exception:
+    except Exception:  # noqa: BLE001, S110
         pass
 
     muted = False
     try:
         muted = bool(client.is_muted())
-    except Exception:
+    except Exception:  # noqa: BLE001, S110
         pass
 
     return playback, playback_name, volume, muted
@@ -146,7 +148,7 @@ def get_windows_master_volume_state() -> tuple[float | None, bool | None]:
         muted = bool(endpoint_volume.GetMute())
 
         return volume, muted
-    except Exception:
+    except Exception:  # noqa: BLE001
         return None, None
 
 
@@ -238,7 +240,7 @@ async def monitor_loop():
                 client.pause()
                 auto_paused_volume = True
                 set_state(status='Paused because AIMP volume is zero')
-            except Exception:
+            except Exception:  # noqa: BLE001, S110
                 pass
 
         # Rule 2: external source -> PAUSE
@@ -254,7 +256,7 @@ async def monitor_loop():
                            else 'external sources are active')
                     )
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001, S110
                 pass
 
         # Rule 3: Windows volume is zero / muted -> PAUSE
@@ -270,7 +272,7 @@ async def monitor_loop():
                 client.pause()
                 auto_paused_win_volume = True
                 set_state(status='Paused because Windows volume is zero')
-            except Exception:
+            except Exception:  # noqa: BLE001, S110
                 pass
 
         # Resume after external trigger ends
@@ -299,7 +301,7 @@ async def monitor_loop():
                     auto_paused_external = False
                     resume_deadline = None
                     set_state(status='AIMP resumed after the external media ended')
-                except Exception:
+                except Exception:  # noqa: BLE001, S110
                     pass
 
         if external_trigger:
@@ -317,7 +319,7 @@ async def monitor_loop():
                     client.play()
                     auto_paused_volume = False
                     set_state(status='AIMP resumed after its volume was restored')
-                except Exception:
+                except Exception:  # noqa: BLE001, S110
                     pass
 
         # Resume after Windows volume is restored
@@ -332,7 +334,7 @@ async def monitor_loop():
                     client.play()
                     auto_paused_win_volume = False
                     set_state(status='AIMP resumed after Windows volume was restored')
-                except Exception:
+                except Exception:  # noqa: BLE001, S110
                     pass
 
         if confirmed_external:
